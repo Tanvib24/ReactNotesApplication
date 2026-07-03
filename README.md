@@ -1,97 +1,208 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Notes App
 
-# Getting Started
+An offline-first notes application built with React Native. Create, edit, and delete notes that persist locally on your device.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- ✅ **Create Notes**: Add new notes with title and body text
+- ✅ **Edit Notes**: Modify existing notes anytime
+- ✅ **Delete Notes**: Remove notes with confirmation dialog
+- ✅ **Offline-First**: All data stored locally using AsyncStorage
+- ✅ **Persistent Storage**: Notes survive app restarts and device reboots
+- ✅ **Clean UI**: Modern, minimal interface with consistent design
+- ✅ **No Internet Required**: Works completely offline
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Screenshots
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+### Notes List Screen
+- Displays all saved notes
+- Shows title, preview of body text, and last updated time
+- Tap a note to edit it
+- Delete button for each note
+- Floating action button (+) to create new notes
+- Empty state when no notes exist
 
-```sh
-# Using npm
-npm start
+### Create/Edit Note Screen
+- Title input field (max 100 characters)
+- Multi-line body text area
+- Save button to persist changes
+- Cancel button with unsaved changes warning
+- Auto-focus on title for new notes
 
-# OR using Yarn
-yarn start
+## Technical Stack
+
+- **React Native 0.85.3**: Cross-platform mobile framework
+- **TypeScript**: Type-safe development
+- **React Navigation**: Screen navigation
+- **AsyncStorage**: Local data persistence
+- **React Hooks**: State management
+
+## Installation & Build
+
+See [BUILD_INSTRUCTIONS.md](BUILD_INSTRUCTIONS.md) for detailed setup and build instructions.
+
+### Quick Start
+
+```bash
+# Install dependencies
+npm install
+
+# Run on Android
+npx react-native run-android
+
+# Build release APK
+cd android && ./gradlew assembleRelease
 ```
 
-## Step 2: Build and run your app
+## Project Architecture
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+### Directory Structure
+```
+src/
+├── navigation/       # Navigation configuration
+├── screens/          # Screen components
+├── services/         # Business logic (storage)
+├── styles/           # Design system (colors, typography)
+├── types/            # TypeScript interfaces
+└── utils/            # Helper functions
 ```
 
-### iOS
+### Key Components
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+**StorageService**: Handles all AsyncStorage operations
+- `getAllNotes()`: Retrieve all notes, sorted by update time
+- `saveNote()`: Create or update a note
+- `deleteNote()`: Remove a note by ID
+- `getNoteById()`: Fetch a single note
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+**NotesListScreen**: Main screen showing all notes
+- Loads notes on focus (refreshes when returning from edit screen)
+- Displays notes in a scrollable list
+- Delete confirmation dialog
+- Empty state for first-time users
 
-```sh
-bundle install
+**EditNoteScreen**: Create/edit note interface
+- Handles both new notes and editing existing ones
+- Validates that note isn't empty before saving
+- Warns about unsaved changes on cancel
+- Keyboard-aware scrolling
+
+### Design System
+
+**Colors**: Indigo primary color with neutral grays
+- Primary: #6366F1 (Indigo)
+- Background: #FFFFFF (White)
+- Text: #111827 (Dark gray)
+- Borders: #E5E7EB (Light gray)
+
+**Typography**: Clear hierarchy with 6 text styles
+- H1: 28px, bold (screen titles)
+- H2: 20px, semibold (note titles)
+- Body: 16px, regular (note content)
+- Body Secondary: 14px (previews)
+- Caption: 12px (timestamps)
+
+**Spacing**: Consistent 16px base unit
+- Screen padding: 16-20px
+- Component margins: 12-16px
+- Internal padding: 12-16px
+
+## Data Model
+
+```typescript
+interface Note {
+  id: string;           // UUID v4
+  title: string;        // Note title
+  body: string;         // Note content
+  createdAt: number;    // Unix timestamp
+  updatedAt: number;    // Unix timestamp
+}
 ```
 
-Then, and every time you update your native dependencies, run:
+## User Experience Decisions
 
-```sh
-bundle exec pod install
-```
+### Why These Features?
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+**Offline-First**: No backend complexity, instant performance, works anywhere
 
-```sh
-# Using npm
-npm run ios
+**Delete Confirmation**: Prevents accidental data loss
 
-# OR using Yarn
-yarn ios
-```
+**Unsaved Changes Warning**: Protects user work
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+**Auto-Sort by Update Time**: Most recent notes appear first
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+**Preview Text**: See note content without opening
 
-## Step 3: Modify your app
+**Relative Timestamps**: "2h ago" is more intuitive than "2:34 PM"
 
-Now that you have successfully run the app, let's make changes!
+**Empty State**: Guides new users on what to do
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### What's Not Included (By Design)
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+❌ **No Cloud Sync**: Keeps app simple, no auth required
+❌ **No Categories/Tags**: Focused feature set
+❌ **No Rich Text**: Plain text is universal and fast
+❌ **No Search**: Small scope, scroll is sufficient
+❌ **No Sharing**: Offline-first means local-only
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Testing the App
 
-## Congratulations! :tada:
+### Manual Test Cases
 
-You've successfully run and modified your React Native App. :partying_face:
+1. **Create a note**
+   - Tap + button
+   - Enter title and body
+   - Tap Save
+   - Verify note appears in list
 
-### Now what?
+2. **Edit a note**
+   - Tap existing note
+   - Modify content
+   - Tap Save
+   - Verify changes persist
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+3. **Delete a note**
+   - Tap Delete on a note
+   - Confirm deletion
+   - Verify note is removed
 
-# Troubleshooting
+4. **Persistence test**
+   - Create several notes
+   - Close app completely
+   - Reopen app
+   - Verify all notes are still there
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+5. **Empty state**
+   - Delete all notes
+   - Verify empty state message appears
 
-# Learn More
+6. **Unsaved changes**
+   - Start editing a note
+   - Tap Cancel
+   - Verify warning dialog appears
 
-To learn more about React Native, take a look at the following resources:
+## Performance Considerations
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- **Lazy Loading**: FlatList only renders visible items
+- **Optimized Re-renders**: React.memo and useCallback where needed
+- **Efficient Storage**: JSON serialization for AsyncStorage
+- **No Network Calls**: Zero latency for all operations
+
+## Future Enhancements (Out of Scope)
+
+- Search functionality
+- Categories/folders
+- Rich text formatting
+- Note sharing
+- Cloud backup
+- Dark mode
+- Note pinning
+- Markdown support
+
+## License
+
+This project was created as a technical assessment submission.
+
+## Contact
+
+For questions about this implementation, please refer to the BUILD_INSTRUCTIONS.md file or review the inline code comments.
